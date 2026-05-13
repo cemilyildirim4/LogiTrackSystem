@@ -1,0 +1,30 @@
+# Visual Studio
+.vs/
+.vscode/
+bin/
+obj/
+*.user
+*.userosscache
+*.sln.docstates
+.DS_Store
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
