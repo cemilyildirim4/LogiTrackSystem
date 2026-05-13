@@ -7,4 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\LogiTrack.Core\LogiTrack.Core.csproj" />
+    <ProjectReference Include="..\LogiTrackBusiness\LogiTrack.Business.csproj" />
+  </ItemGroup>
+
 </Project>

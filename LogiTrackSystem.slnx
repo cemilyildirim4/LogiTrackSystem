@@ -1,1 +1,6 @@
-<Solution />
+<Solution>
+  <Project Path="LogiTrack.ConsoleUI/LogiTrack.ConsoleUI.csproj" />
+  <Project Path="LogiTrack.Core/LogiTrack.Core.csproj" />
+  <Project Path="LogiTrack.Data/LogiTrack.Data.csproj" />
+  <Project Path="LogiTrackBusiness/LogiTrack.Business.csproj" />
+</Solution>
