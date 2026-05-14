@@ -35,5 +35,11 @@ namespace LogiTrack.Business.Services
             await _repo.AddAsync(shipment);
         }
 
+        public async Task<IEnumerable<Shipment>> GetDetailedShipmentListAsync()
+        {
+            // Veriyi çekiyoruz, ilerde burada filtreleme mantıkları (pagination vb.) kurabiliriz
+            return await _repo.GetAllWithDriversAsync();
+        }
+
     }
 }

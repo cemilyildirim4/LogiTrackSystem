@@ -3,6 +3,8 @@ using LogiTrack.Data.Repositories;
 using LogiTrack.Core.Exceptions;
 using LogiTrack.Business.Services;
 using LogiTrack.Core.Enums;
+using System.Security.Cryptography.X509Certificates;
+using System.Runtime.CompilerServices;
 
 namespace LogiTrack.ConsoleUI
 {
@@ -22,6 +24,9 @@ namespace LogiTrack.ConsoleUI
             Console.WriteLine("Yapmak istediğiniz işlemi seçin:");
             Console.WriteLine("1. Şoför Ekle");
             Console.WriteLine("2. Sevkiyat Ekle");
+            Console.WriteLine("3. Sevkiyatları Getir");
+            Console.WriteLine("4. Sevkiyatları Detaylı Getir");
+
 
             var tercih = Console.ReadLine();
 
@@ -33,7 +38,13 @@ namespace LogiTrack.ConsoleUI
                 case "2":
                     await SevkiyatEkleUI(service, driverRepo);
                     break;
-            
+                case "3":
+                    await SevkiyatlariGetir(repo);
+                    break;
+                case "4":
+                    await SevkiyatlariDetayliGetirUI(service);
+                    break;
+
             }
 
             async Task SoforEkleUI(DriverService service)
@@ -122,6 +133,68 @@ namespace LogiTrack.ConsoleUI
                     Console.ReadLine();
                 }
             }
+            async Task SevkiyatlariGetir(ShipmentRepository repo)
+            {
+                Console.Clear();
+                Console.WriteLine("--- TÜM SEVKİYATLAR ---");
+
+                // 1. Veriyi repo üzerinden çek ve bir listeye koy
+                var shipments = await repo.GetAllShipmentsAsync();
+
+                // 2. Liste boş mu kontrol et
+                if (shipments == null || !shipments.Any())
+                {
+                    Console.WriteLine("Henüz kayıtlı bir sevkiyat bulunamadı.");
+                }
+                else
+                {
+                    // 3. Her bir sevkiyatı ekrana yazdır
+                    foreach (var s in shipments)
+                    {
+                        Console.WriteLine($"ID: {s.Id} | Hedef: {s.Destination} | Ağırlık: {s.Weight}t | Durum: {s.Status}");
+                    }
+                }
+
+                Console.WriteLine("\nDevam etmek için bir tuşa basın...");
+                Console.ReadKey();
+            }
+
+            async Task SevkiyatlariDetayliGetirUI(LogisticsService service)
+            {
+                Console.Clear();
+                Console.WriteLine("==========================================================================");
+                Console.WriteLine("                      DETAYLI SEVKİYAT VE ŞOFÖR LİSTESİ                   ");
+                Console.WriteLine("==========================================================================");
+                Console.WriteLine(string.Format("{0,-5} | {1,-15} | {2,-15} | {3,-10} | {4,-10}", "ID", "ŞOFÖR", "VARIIŞ", "AĞIRLIK", "DURUM"));
+                Console.WriteLine("--------------------------------------------------------------------------");
+
+                var list = await service.GetDetailedShipmentListAsync();
+
+                if (!list.Any())
+                {
+                    Console.WriteLine("Sistemde henüz bir sevkiyat kaydı bulunamadı.");
+                }
+                else
+                {
+                    foreach (var s in list)
+                    {
+                        // s.Driver.FirstName sayesinde ilişkisel veriye ulaşıyoruz!
+                        string driverName = s.Driver != null ? $"{s.Driver.FirstName} {s.Driver.LastName}" : "Şoför Atanmamış";
+
+                        Console.WriteLine(string.Format("{0,-5} | {1,-15} | {2,-15} | {3,-10} | {4,-10}",
+                            s.Id,
+                            driverName,
+                            s.Destination,
+                            s.Weight + "t",
+                            s.Status));
+                    }
+                }
+
+                Console.WriteLine("==========================================================================");
+                Console.WriteLine("\nAna menüye dönmek için bir tuşa basın...");
+                Console.ReadKey();
+            }
+
         }
     }
 }

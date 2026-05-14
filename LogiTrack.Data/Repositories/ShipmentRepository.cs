@@ -17,21 +17,16 @@ namespace LogiTrack.Data.Repositories
 
         private IDbConnection CreateConnection() => new NpgsqlConnection(_connectionString);
 
-        public async Task<IEnumerable<Shipment>> GetAllWithDriversAsync()
-        {
-            const string sql = @"
-                select s.* , d.*
-                from shipments s
-                left join drivers d on s.driver_id = d.id
-            ";
+  
 
+        public async Task<IEnumerable<Shipment>> GetAllShipmentsAsync()
+        {
+            
+            const string sql = "SELECT * FROM shipments";
             using var conn = CreateConnection();
-            return await conn.QueryAsync<Shipment, Driver, Shipment>(sql,
-                   (shipment, driver) =>
-                   {
-                       shipment.Driver = driver;
-                       return shipment;
-                   }, splitOn: "id");
+
+            // Dapper'a bu veriyi Shipment nesnesine çevirmesini söylüyoruz
+            return await conn.QueryAsync<Shipment>(sql);
         }
 
         public async Task AddAsync(Shipment shipment)
@@ -42,6 +37,35 @@ namespace LogiTrack.Data.Repositories
             ";
             using var conn = CreateConnection();
             await conn.ExecuteAsync(sql, shipment);
+        }
+
+        public async Task<IEnumerable<Shipment>> GetAllWithDriversAsync()
+        {
+            // Yorum satırlarını sildik ve sorguyu parçalara böldük (Daha güvenli)
+            const string sql = @"
+        SELECT 
+            s.id, s.destination, s.weight, s.status, s.driver_id as DriverId,
+            d.id as DriverIdSep, 
+            d.first_name as FirstName, 
+            d.last_name as LastName, 
+            d.license_type as LicenseType, 
+            d.is_active as IsActive
+        FROM shipments s 
+        LEFT JOIN drivers d ON s.driver_id = d.id";
+
+            using var conn = CreateConnection();
+
+            var result = await conn.QueryAsync<Shipment, Driver, Shipment>(
+                sql,
+                (shipment, driver) =>
+                {
+                    shipment.Driver = driver;
+                    return shipment;
+                },
+                splitOn: "DriverIdSep"
+            );
+
+            return result;
         }
     }
 }
